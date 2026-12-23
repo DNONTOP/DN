@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DN — Screen Recorder for Windows</title>
+<meta name="description" content="DN — a fast screen recorder for Windows: Instant Replay, built-in trimming, and one-click sharing to Discord. Light on your game, high quality.">
+<style>
+  :root{
+    --bg:#07050e; --bg2:#0d0820; --card:#140c28; --el:#1b1136; --line:#2a1d4a;
+    --t:#ece7fb; --d:#a493c9; --p:#8b5cf6; --p2:#a855f7; --lite:#c4b0ff; --rgb:139,92,246;
+    --max:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.65;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px;position:relative;z-index:1}
+  section{position:relative;z-index:1}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;border:1.5px solid transparent;transition:.22s}
+  .btn.primary{background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;box-shadow:0 10px 30px rgba(var(--rgb),.4)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(var(--rgb),.55)}
+  .btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--t)}
+  .btn.ghost:hover{border-color:var(--p);background:rgba(var(--rgb),.1)}
+  .btn svg{width:19px;height:19px}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,5,14,.72);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;gap:14px;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:.5px}
+  .brand .mark{width:38px;height:38px;flex:none}
+  nav .links{display:flex;gap:26px;margin-inline-start:auto;font-size:14.5px;color:var(--d)}
+  nav .links a:hover{color:var(--t)}
+  #langbtn{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--d);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+  #langbtn:hover{border-color:var(--p);color:var(--t)}
+  .menu-btn{display:none;background:none;border:0;color:var(--t);cursor:pointer;font-size:20px}
+
+  .hero{padding:84px 0 70px;text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:30px;border:1px solid var(--line);background:rgba(var(--rgb),.08);color:var(--lite);font-size:13px;font-weight:600;margin-bottom:26px}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .hero h1{font-size:clamp(40px,7vw,70px);line-height:1.05;font-weight:800;letter-spacing:-.5px;margin-bottom:22px}
+  .hero h1 .g{background:linear-gradient(120deg,var(--lite),var(--p2) 55%,#e9ddff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{font-size:clamp(17px,2.4vw,21px);color:var(--d);max-width:640px;margin:0 auto 34px}
+  .hero .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .hero .note{margin-top:18px;font-size:13px;color:var(--d)}
+
+  .shot{margin:60px auto 0;max-width:940px;position:relative}
+  .glowwrap:before{content:"";position:absolute;inset:-10% 10% 30%;background:radial-gradient(ellipse at 50% 0,rgba(var(--rgb),.55),transparent 65%);filter:blur(40px);z-index:-1}
+  .window{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+  .titlebar{display:flex;align-items:center;gap:8px;padding:11px 15px;background:var(--el);border-bottom:1px solid var(--line)}
+  .titlebar .mark{width:20px;height:20px}
+  .titlebar b{font-size:13px}
+  .titlebar .dots{margin-inline-start:auto;display:flex;gap:7px}
+  .titlebar .dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+  .screen{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;padding:16px}
+  .stage{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(circle at 75% 15%,rgba(var(--rgb),.4),transparent 55%),linear-gradient(160deg,#1a1033,#0c0720);border:1px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center}
+  .stage .rec{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:600;background:#0b0914aa;padding:7px 13px;border-radius:30px;border:1px solid var(--line)}
+  .stage .rec i{width:9px;height:9px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:pulse 1.6s infinite}
+  .stage .corner{position:absolute;width:22px;height:22px;border:3px solid var(--p2)}
+  .c1{top:12px;inset-inline-start:12px;border-inline-end:0;border-bottom:0}
+  .c2{top:12px;inset-inline-end:12px;border-inline-start:0;border-bottom:0}
+  .c3{bottom:12px;inset-inline-start:12px;border-inline-end:0;border-top:0}
+  .c4{bottom:12px;inset-inline-end:12px;border-inline-start:0;border-top:0}
+  .side{display:flex;flex-direction:column;gap:10px}
+  .panel{background:var(--el);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .panel h4{font-size:11px;color:var(--d);margin-bottom:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .recbtn{width:54px;height:54px;border-radius:50%;margin:2px auto 10px;border:3px solid var(--p);background:var(--el);display:grid;place-items:center;box-shadow:0 0 22px rgba(var(--rgb),.6)}
+  .recbtn i{width:28px;height:28px;border-radius:7px;background:#f43f5e}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:34px}
+  .bars span{flex:1;background:linear-gradient(to top,var(--p),var(--p2));border-radius:3px;opacity:.85}
+  .meter{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+  .meter i{display:block;height:100%;width:62%;background:linear-gradient(to right,#34d399,#facc15,#f43f5e)}
+  .seg{display:flex;gap:5px;margin-top:4px}
+  .seg b{flex:1;text-align:center;font-size:11px;padding:5px 0;border-radius:7px;background:var(--card);border:1px solid var(--line);color:var(--d)}
+  .seg b.on{background:var(--p);color:#fff;border-color:var(--p2)}
+
+  .sec{padding:76px 0}
+  .sec h2{font-size:clamp(28px,4vw,40px);font-weight:800;text-align:center;letter-spacing:-.3px}
+  .sec .lead{color:var(--d);text-align:center;max-width:600px;margin:14px auto 0;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+  .feat{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:24px;transition:.25s}
+  .feat:hover{border-color:var(--p);transform:translateY(-4px);box-shadow:0 20px 40px rgba(var(--rgb),.16)}
+  .feat .ic{width:46px;height:46px;border-radius:12px;background:rgba(var(--rgb),.14);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:16px}
+  .feat .ic svg{width:24px;height:24px;stroke:var(--lite);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .feat h3{font-size:17.5px;margin-bottom:7px}
+  .feat p{color:var(--d);font-size:14.5px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+  .step{text-align:center;padding:10px}
+  .step .num{width:52px;height:52px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;box-shadow:0 10px 26px rgba(var(--rgb),.4)}
+  .step h3{font-size:18px;margin-bottom:6px}
+  .step p{color:var(--d);font-size:14.5px;max-width:280px;margin:0 auto}
+
+  .disc{margin-top:40px;background:linear-gradient(135deg,rgba(88,101,242,.18),rgba(var(--rgb),.12));border:1px solid var(--line);border-radius:20px;padding:40px;display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+  .disc .txt{flex:1;min-width:260px}
+  .disc h3{font-size:24px;margin-bottom:10px}
+  .disc p{color:var(--d);font-size:15.5px}
+  .disc .chip{display:inline-flex;align-items:center;gap:8px;background:#0b0914;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--lite);white-space:nowrap}
+
+  .price{max-width:420px;margin:46px auto 0;background:linear-gradient(180deg,var(--card),var(--bg2));border:1.5px solid var(--p);border-radius:22px;padding:38px 32px;text-align:center;box-shadow:0 30px 70px rgba(var(--rgb),.22);position:relative}
+  .price .tag{position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(-50%);background:var(--p);color:#fff;font-size:12px;font-weight:700;padding:5px 15px;border-radius:20px;white-space:nowrap}
+  html[dir=rtl] .price .tag{transform:translateX(50%)}
+  .price .amt{font-size:52px;font-weight:800;margin:8px 0 2px}
+  .price .amt small{font-size:17px;color:var(--d);font-weight:500}
+  .price .sub2{color:var(--d);font-size:14px}
+  .price ul{list-style:none;text-align:start;margin:24px 0 28px;display:grid;gap:12px}
+  .price li{display:flex;gap:10px;align-items:flex-start;color:var(--t);font-size:15px}
+  .price li svg{width:20px;height:20px;flex:none;stroke:#34d399;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+  .price .btn{width:100%;justify-content:center}
+  .price .fine{margin-top:14px;font-size:12.5px;color:var(--d)}
+
+  .faq{max-width:760px;margin:46px auto 0;display:grid;gap:12px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  summary{padding:18px 22px;cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary .plus{color:var(--p2);font-size:22px;transition:.25s;flex:none}
+  details[open] summary .plus{transform:rotate(45deg)}
+  details .body{padding:0 22px 20px;color:var(--d);font-size:15px}
+
+  .cta-final{text-align:center;padding:80px 0}
+  .cta-final h2{font-size:clamp(30px,5vw,46px);font-weight:800;margin-bottom:16px}
+  .cta-final p{color:var(--d);font-size:17px;margin-bottom:30px}
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--d);font-size:14px}
+  footer .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  footer .row .sp{flex:1}
+  footer a:hover{color:var(--t)}
+
+  @media(max-width:860px){
+    .grid,.steps{grid-template-columns:1fr}
+    nav .links{display:none}
+    .menu-btn{display:block;margin-inline-start:auto}
+    #langbtn{margin-inline-start:0}
+    .screen{grid-template-columns:1fr}
+    .disc{padding:28px}
+  }
+
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="pv" x1="0.12" y1="0.95" x2="0.9" y2="0.08">
+    <stop offset="0" stop-color="#5a4ff0"/><stop offset=".5" stop-color="#9b54f5"/><stop offset="1" stop-color="#d98cf0"/>
+  </linearGradient>
+  <filter id="mg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<template id="logo">
+  <svg class="mark" viewBox="0 0 64 64" fill="none" stroke="url(#pv)" stroke-linecap="round" stroke-linejoin="round" filter="url(#mg)">
+    <path d="M16.8 15 H30 C43.2 15 50.2 22.2 50.2 32 C50.2 41.8 43.2 49 30 49 H16.8 Z" stroke-width="4"/>
+    <path d="M24.4 42.4 V21.4 L39.2 42.4 V21.4" stroke-width="3.4"/>
+  </svg>
+</template>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><span class="mark" data-logo></span>DN</a>
+      <div class="links">
+        <a href="#features" data-en="Features" data-he="תכונות"></a>
+        <a href="#how" data-en="How it works" data-he="איך זה עובד"></a>
+        <a href="#price" data-en="Pricing" data-he="מחיר"></a>
+        <a href="#faq" data-en="FAQ" data-he="שאלות"></a>
+      </div>
+      <button id="langbtn" onclick="toggleLang()"></button>
+      <a href="#price" class="btn primary" style="padding:9px 18px"><span data-en="Buy now" data-he="קנה עכשיו"></span></a>
+      <button class="menu-btn" aria-label="menu" onclick="document.querySelector('.links').style.display='flex'">☰</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="pill"><span class="dot"></span><span data-en="Screen recorder for Windows" data-he="מקליט מסך ל-Windows"></span></span>
+    <h1><span data-en="Capture every moment." data-he="תפוס כל רגע."></span><br><span class="g" data-en="Share it in seconds." data-he="שתף אותו בשניות."></span></h1>
+    <p class="sub" data-en="DN records your screen in high quality without slowing your game down. Instant Replay saves what just happened, and you clip and send it to Discord in a click." data-he="DN מקליט את המסך באיכות גבוהה בלי להכביד על המשחק. Instant Replay שומר את מה שקרה הרגע, ואתה חותך ושולח לדיסקורד בלחיצה."></p>
+    <div class="actions">
+      <a href="#price" data-download class="btn primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span data-en="Download DN" data-he="הורד את DN"></span>
+      </a>
+      <a href="#" data-discord class="btn ghost">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.2.4a12 12 0 0 1 3.7 1.9 16 16 0 0 0-13 0A12 12 0 0 1 9.2 4.4L9 4a17 17 0 0 0-4.3 1.3C2 9.3 1.4 13.2 1.7 17a17 17 0 0 0 5.2 2.6l.6-1a11 11 0 0 1-1.8-.9l.4-.3a12 12 0 0 0 10.2 0l.4.3a11 11 0 0 1-1.8.9l.6 1A17 17 0 0 0 22.3 17c.4-4.5-.6-8.3-3-11.7ZM8.5 14.8c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm7 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z"/></svg>
+        <span data-en="Join Discord" data-he="הצטרף לדיסקורד"></span>
+      </a>
+    </div>
+    <p class="note" data-en="Windows 10 / 11 · One-time licence · Free updates" data-he="Windows 10 / 11 · רישיון חד-פעמי · עדכונים חינם"></p>
+
+    <div class="shot glowwrap">
+      <div class="window">
+        <div class="titlebar"><span class="mark" data-logo></span><b>DN</b>
+          <span style="color:var(--d);font-size:12px;margin-inline-start:6px" data-en="● Recording · 00:04:12" data-he="● מקליט · 00:04:12"></span>
+          <span class="dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="screen">
+          <div class="stage">
+            <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+            <span class="rec"><i></i>LIVE · 1080p60</span>
+          </div>
+          <div class="side">
+            <div class="panel" style="text-align:center">
+              <h4 data-en="Controls" data-he="בקרה"></h4>
+              <div class="recbtn"><i></i></div>
+              <div class="seg"><b data-en="30s" data-he="30 ש׳"></b><b class="on" data-en="1m" data-he="דקה"></b><b data-en="2m" data-he="2 דק׳"></b><b data-en="5m" data-he="5 דק׳"></b></div>
+            </div>
+            <div class="panel">
+              <h4 data-en="Audio mixer" data-he="מיקסר שמע"></h4>
+              <div class="bars">
+                <span style="height:40%"></span><span style="height:75%"></span><span style="height:55%"></span><span style="height:90%"></span><span style="height:35%"></span><span style="height:68%"></span><span style="height:50%"></span><span style="height:80%"></span>
+              </div>
+              <div class="meter"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="features">
+  <div class="wrap">
+    <h2 data-en="Everything you need to record and share" data-he="כל מה שצריך כדי להקליט ולשתף"></h2>
+    <p class="lead" data-en="Built to be fast, light on your PC, and simple to use — no complicated setup." data-he="בנוי להיות מהיר, קל על המחשב, ופשוט לשימוש — בלי הגדרות מסובכות."></p>
+    <div class="grid">
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div><h3 data-en="High-quality recording" data-he="הקלטה באיכות גבוהה"></h3><p data-en="Up to 1440p and 144fps, with GPU hardware acceleration so your game stays smooth." data-he="עד 1440p ו-144 פריימים, עם האצת חומרה של כרטיס המסך כדי שהמשחק יישאר חלק."></p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5 4 12l7 7"/><path d="M4 12h12a4 4 0 0 1 4 4v2"/></svg></div><h3 data-en="Instant Replay" data-he="Instant Replay"></h3><p data-en="DN always keeps the last few minutes in the background. Something cool happened? One click saves it." data-he="DN שומר כל הזמן את הדקות האחרונות ברקע. קרה משהו מגניב? לחיצה אחת ושמרת אותו."></p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="3"/></svg></div><h3 data-en="Edit & trim" data-he="עריכה וחיתוך"></h3><p data-en="Built-in gallery with a timeline. Cut exactly the right moment — no external editor." data-he="גלריה מובנית עם ציר זמן. חתוך בדיוק את הרגע הנכון, בלי תוכנת עריכה חיצונית."></p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12l4-4h7"/><circle cx="17.5" cy="16.5" r="3.5"/></svg></div><h3 data-en="Share to Discord" data-he="שיתוף לדיסקורד"></h3><p data-en="The ‘Ready for Discord’ button shrinks your clip to a size Discord accepts. Ctrl+V and it’s sent." data-he="כפתור ‘הכן לדיסקורד’ מכווץ את הקליפ אוטומטית לגודל שדיסקורד מקבל. Ctrl+V ושלחת."></p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg></div><h3 data-en="Full audio mixer" data-he="מיקסר שמע מלא"></h3><p data-en="System and mic audio separately, with level meters, noise filtering and separate tracks for editing." data-he="שמע מערכת ומיקרופון בנפרד, עם מדי עוצמה, סינון רעשים, וערוצים נפרדים לעריכה."></p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><h3 data-en="Camera, scenes & themes" data-he="מצלמה, סצנות וערכות"></h3><p data-en="Facecam, logo overlay, ready-made scenes, color themes and background effects — make it yours." data-he="מצלמת פנים, שכבת לוגו, סצנות מוכנות, ערכות צבעים ואפקטי רקע — התאם אישית."></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how" style="background:linear-gradient(180deg,transparent,rgba(var(--rgb),.05),transparent)">
+  <div class="wrap">
+    <h2 data-en="Three steps" data-he="שלושה צעדים"></h2>
+    <p class="lead" data-en="From install to a clip you’ve sent to friends — under a minute." data-he="מהתקנה ועד קליפ ששלחת לחברים — פחות מדקה."></p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3 data-en="Download & open" data-he="הורד והפעל"></h3><p data-en="Quick install, no complicated process. Open DN and you’re ready." data-he="התקנה מהירה, בלי תהליך מסובך. פותחים את DN ומוכנים."></p></div>
+      <div class="step"><div class="num">2</div><h3 data-en="Record or save a moment" data-he="הקלט או שמור רגע"></h3><p data-en="Record the whole session, or use Instant Replay and keep just the best moments with Alt+F10." data-he="הקלט את כל המשחק, או הפעל Instant Replay ושמור רק את הרגעים הטובים ב-Alt+F10."></p></div>
+      <div class="step"><div class="num">3</div><h3 data-en="Clip & share" data-he="חתוך ושתף"></h3><p data-en="Trim in the gallery, hit ‘Ready for Discord’, and paste into chat. Done." data-he="חתוך בגלריה, לחץ ‘הכן לדיסקורד’, והדבק בצ׳אט. זהו."></p></div>
+    </div>
+
+    <div class="disc">
+      <div class="txt">
+        <h3 data-en="Built around Discord" data-he="נבנה סביב דיסקורד"></h3>
+        <p data-en="Most clips are too big for Discord. DN shrinks them to the exact size (20, 50 or 100MB) without losing the moment — and copies the file ready to send." data-he="רוב הקליפים כבדים מדי לדיסקורד. DN מכווץ אותם בשבילך לגודל המדויק (20, 50 או 100MB) בלי לאבד את הרגע — ומעתיק את הקובץ מוכן לשליחה."></p>
+      </div>
+      <div class="chip" data-en="🎬 1-minute clip → 19MB, ready to paste" data-he="🎬 קליפ של דקה → 19MB, מוכן להדבקה"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="price">
+  <div class="wrap">
+    <h2 data-en="One price, no subscriptions" data-he="מחיר אחד, בלי מנויים"></h2>
+    <p class="lead" data-en="Buy once, it’s yours. Includes every future update." data-he="קונים פעם אחת, הרישיון שלכם. כולל כל העדכונים העתידיים."></p>
+    <div class="price">
+      <span class="tag" data-en="Most popular" data-he="הכי פופולרי"></span>
+      <div class="amt"><span data-en="$7" data-he="₪23.12"></span> <small data-en="/ one-time" data-he="/ לתמיד"></small></div>
+      <div class="sub2" data-en="One computer licence" data-he="רישיון למחשב אחד"></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg><span data-en="Unlimited recording & Instant Replay" data-he="הקלטה ו-Instant Replay ללא הגבלה"></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg><span data-en="Every feature — mixer, camera, scenes, themes" data-he="כל התכונות — מיקסר, מצלמה, סצנות, ערכות"></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg><span data-en="One-click shrink & share to Discord" data-he="כיווץ ושיתוף ישיר לדיסקורד"></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg><span data-en="Free future updates" data-he="עדכונים עתידיים חינם"></span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg><span data-en="Support on the Discord server" data-he="תמיכה בשרת הדיסקורד"></span></li>
+      </ul>
+      <a href="#" data-discord class="btn primary"><span data-en="Buy via Discord" data-he="קנה דרך הדיסקורד"></span></a>
+      <p class="fine" data-en="Open a ticket in the server, pay, and get a key for your computer." data-he="פתח טיקט בשרת, שלם, וקבל מפתח למחשב שלך."></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap">
+    <h2 data-en="FAQ" data-he="שאלות נפוצות"></h2>
+    <div class="faq">
+      <details open><summary><span data-en="Windows shows a warning on launch — is it safe?" data-he="Windows מציג אזהרה בהפעלה — זה בטוח?"></span><span class="plus">+</span></summary><div class="body" data-en="Yes. The blue warning appears because DN isn’t digitally signed yet, not because anything is wrong. Click ‘More info’ then ‘Run anyway’ and it opens normally." data-he="כן. האזהרה הכחולה מופיעה כי DN עדיין לא חתום דיגיטלית, לא כי יש בעיה. לחצו ‘More info’ ואז ‘Run anyway’ וזה ייפתח רגיל."></div></details>
+      <details><summary><span data-en="How do I get my key after buying?" data-he="איך מקבלים את המפתח אחרי שקונים?"></span><span class="plus">+</span></summary><div class="body" data-en="Open a ticket on the Discord server, pay, and the staff send a key that activates on your computer. Everything goes through Discord." data-he="פותחים טיקט בשרת הדיסקורד, משלמים, והצוות שולח מפתח שמופעל על המחשב שלכם. הכול דרך הדיסקורד."></div></details>
+      <details><summary><span data-en="Can I move DN to another computer?" data-he="אפשר להעביר את DN למחשב אחר?"></span><span class="plus">+</span></summary><div class="body" data-en="Yes. The licence is for one computer, but you can request a release on the server and re-activate on a new PC." data-he="כן. הרישיון הוא למחשב אחד, אבל אפשר לבקש שחרור בשרת ולהפעיל מחדש על מחשב חדש."></div></details>
+      <details><summary><span data-en="Does DN hurt in-game performance?" data-he="DN מוריד ביצועים במשחק?"></span><span class="plus">+</span></summary><div class="body" data-en="DN uses your graphics card to record, keeping the CPU free for your game. The impact is minimal on most PCs." data-he="DN משתמש בכרטיס המסך להקלטה כדי להשאיר את המעבד פנוי למשחק. ההשפעה מינימלית ברוב המחשבים."></div></details>
+      <details><summary><span data-en="What are the system requirements?" data-he="אילו דרישות מערכת?"></span><span class="plus">+</span></summary><div class="body" data-en="Windows 10 or 11 (64-bit). A graphics card with recording support is recommended but not required." data-he="Windows 10 או 11 (64-bit). כרטיס מסך עם תמיכה בהקלטה מומלץ אך לא חובה."></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <div class="wrap">
+    <h2 data-en="Ready to capture your next moment?" data-he="מוכן לתפוס את הרגע הבא?"></h2>
+    <p data-en="Join the community, get DN, and start recording today." data-he="הצטרף לקהילה, קבל את DN, והתחל להקליט היום."></p>
+    <a href="#" data-discord class="btn primary" style="font-size:16px;padding:15px 34px"><span data-en="Join Discord & get DN" data-he="הצטרף לדיסקורד וקבל את DN"></span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <a class="brand" href="#" style="font-size:17px"><span class="mark" data-logo></span>DN</a>
+    <span class="sp"></span>
+    <a href="#features" data-en="Features" data-he="תכונות"></a>
+    <a href="#price" data-en="Pricing" data-he="מחיר"></a>
+    <a href="#faq" data-en="FAQ" data-he="שאלות"></a>
+    <a href="#" data-discord data-en="Discord" data-he="דיסקורד"></a>
+    <span style="width:100%;color:#6b5a8f;font-size:12.5px;margin-top:8px" data-en="© DN · Screen recorder for Windows" data-he="© DN · מקליט מסך ל-Windows"></span>
+  </div>
+</footer>
+
+<script>
+  const tpl=document.getElementById('logo').content;
+  document.querySelectorAll('[data-logo]').forEach(s=>s.replaceWith(tpl.cloneNode(true)));
+
+  const INVITE="https://discord.gg/cRFdfW4UUq";
+  document.querySelectorAll('[data-discord]').forEach(a=>{a.href=INVITE;a.target="_blank";a.rel="noopener";});
+  const DOWNLOAD="https://github.com/ITAMAR2210/DN/releases/latest/download/DN.exe"; if(DOWNLOAD)document.querySelectorAll('[data-download]').forEach(a=>{a.href=DOWNLOAD;a.removeAttribute('download');});
+
+  let lang="en";
+  function apply(){
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==="he"?"rtl":"ltr";
+    document.querySelectorAll("[data-en]").forEach(e=>{const v=e.getAttribute("data-"+lang);if(v!==null)e.textContent=v;});
+    document.getElementById("langbtn").textContent=lang==="he"?"EN":"עברית";
+  }
+  function toggleLang(){lang=lang==="en"?"he":"en";apply();}
+  apply();
+
+  const c=document.getElementById('fx'),g=c.getContext('2d');let W,H,pts;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:Math.min(70,innerWidth/18|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,a:Math.random()*.5+.15,v:Math.random()*.25+.05,p:Math.random()*7}));}
+  size();addEventListener('resize',size);
+  (function loop(t){requestAnimationFrame(loop);g.clearRect(0,0,W,H);
+    for(const o of pts){o.y-=o.v;if(o.y<-5)o.y=H+5;const x=o.x+Math.sin(t/2200+o.p)*12;g.globalAlpha=o.a;g.fillStyle="#b79bff";g.beginPath();g.arc(x,o.y,o.r,0,7);g.fill();}
+    g.globalAlpha=1;})(0);
+</script>
+</body>
+</html>
