@@ -7,8 +7,8 @@
 <meta name="description" content="DN — a fast screen recorder for Windows: Instant Replay, built-in trimming, and one-click sharing to Discord. Light on your game, high quality.">
 <style>
   :root{
-    --bg:#07050e; --bg2:#0d0820; --card:#140c28; --el:#1b1136; --line:#2a1d4a;
-    --t:#ece7fb; --d:#a493c9; --p:#8b5cf6; --p2:#a855f7; --lite:#c4b0ff; --rgb:139,92,246;
+    --bg:#0a0a0a; --bg2:#141210; --card:#1a1712; --el:#221d14; --line:#3a3121;
+    --t:#f5efe0; --d:#b7a888; --p:#e0b23e; --p2:#f4d778; --lite:#fbebb0; --rgb:224,178,62;
     --max:1120px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -40,7 +40,7 @@
   .pill .dot{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:pulse 1.8s infinite}
   @keyframes pulse{50%{opacity:.35}}
   .hero h1{font-size:clamp(40px,7vw,70px);line-height:1.05;font-weight:800;letter-spacing:-.5px;margin-bottom:22px}
-  .hero h1 .g{background:linear-gradient(120deg,var(--lite),var(--p2) 55%,#e9ddff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 .g{background:linear-gradient(120deg,var(--lite),var(--p2) 55%,#f7e79b);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p.sub{font-size:clamp(17px,2.4vw,21px);color:var(--d);max-width:640px;margin:0 auto 34px}
   .hero .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
   .hero .note{margin-top:18px;font-size:13px;color:var(--d)}
@@ -54,8 +54,8 @@
   .titlebar .dots{margin-inline-start:auto;display:flex;gap:7px}
   .titlebar .dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
   .screen{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;padding:16px}
-  .stage{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(circle at 75% 15%,rgba(var(--rgb),.4),transparent 55%),linear-gradient(160deg,#1a1033,#0c0720);border:1px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center}
-  .stage .rec{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:600;background:#0b0914aa;padding:7px 13px;border-radius:30px;border:1px solid var(--line)}
+  .stage{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(circle at 75% 15%,rgba(var(--rgb),.4),transparent 55%),linear-gradient(160deg,#1a1510,#0b0906);border:1px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center}
+  .stage .rec{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:600;background:#0c0b08aa;padding:7px 13px;border-radius:30px;border:1px solid var(--line)}
   .stage .rec i{width:9px;height:9px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:pulse 1.6s infinite}
   .stage .corner{position:absolute;width:22px;height:22px;border:3px solid var(--p2)}
   .c1{top:12px;inset-inline-start:12px;border-inline-end:0;border-bottom:0}
@@ -96,7 +96,7 @@
   .disc .txt{flex:1;min-width:260px}
   .disc h3{font-size:24px;margin-bottom:10px}
   .disc p{color:var(--d);font-size:15.5px}
-  .disc .chip{display:inline-flex;align-items:center;gap:8px;background:#0b0914;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--lite);white-space:nowrap}
+  .disc .chip{display:inline-flex;align-items:center;gap:8px;background:#0c0b08;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--lite);white-space:nowrap}
 
   .price{max-width:420px;margin:46px auto 0;background:linear-gradient(180deg,var(--card),var(--bg2));border:1.5px solid var(--p);border-radius:22px;padding:38px 32px;text-align:center;box-shadow:0 30px 70px rgba(var(--rgb),.22);position:relative}
   .price .tag{position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(-50%);background:var(--p);color:#fff;font-size:12px;font-weight:700;padding:5px 15px;border-radius:20px;white-space:nowrap}
@@ -143,7 +143,7 @@
 
 <svg width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="pv" x1="0.12" y1="0.95" x2="0.9" y2="0.08">
-    <stop offset="0" stop-color="#5a4ff0"/><stop offset=".5" stop-color="#9b54f5"/><stop offset="1" stop-color="#d98cf0"/>
+    <stop offset="0" stop-color="#9e6f16"/><stop offset=".5" stop-color="#f6e7a3"/><stop offset="1" stop-color="#c9971f"/>
   </linearGradient>
   <filter id="mg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
@@ -304,7 +304,7 @@
     <a href="#price" data-en="Pricing" data-he="מחיר"></a>
     <a href="#faq" data-en="FAQ" data-he="שאלות"></a>
     <a href="#" data-discord data-en="Discord" data-he="דיסקורד"></a>
-    <span style="width:100%;color:#6b5a8f;font-size:12.5px;margin-top:8px" data-en="© DN · Screen recorder for Windows" data-he="© DN · מקליט מסך ל-Windows"></span>
+    <span style="width:100%;color:#8a7f66;font-size:12.5px;margin-top:8px" data-en="© DN · Screen recorder for Windows" data-he="© DN · מקליט מסך ל-Windows"></span>
   </div>
 </footer>
 
@@ -330,7 +330,7 @@
   function size(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:Math.min(70,innerWidth/18|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,a:Math.random()*.5+.15,v:Math.random()*.25+.05,p:Math.random()*7}));}
   size();addEventListener('resize',size);
   (function loop(t){requestAnimationFrame(loop);g.clearRect(0,0,W,H);
-    for(const o of pts){o.y-=o.v;if(o.y<-5)o.y=H+5;const x=o.x+Math.sin(t/2200+o.p)*12;g.globalAlpha=o.a;g.fillStyle="#b79bff";g.beginPath();g.arc(x,o.y,o.r,0,7);g.fill();}
+    for(const o of pts){o.y-=o.v;if(o.y<-5)o.y=H+5;const x=o.x+Math.sin(t/2200+o.p)*12;g.globalAlpha=o.a;g.fillStyle="#f0d98a";g.beginPath();g.arc(x,o.y,o.r,0,7);g.fill();}
     g.globalAlpha=1;})(0);
 </script>
 </body>
