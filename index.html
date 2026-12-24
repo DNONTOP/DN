@@ -48,6 +48,7 @@
   .shot{margin:60px auto 0;max-width:940px;position:relative}
   .glowwrap:before{content:"";position:absolute;inset:-10% 10% 30%;background:radial-gradient(ellipse at 50% 0,rgba(var(--rgb),.55),transparent 65%);filter:blur(40px);z-index:-1}
   .window{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+  .window .herovid{display:block;width:100%;height:auto;border-radius:16px;background:#0b0906}
   .titlebar{display:flex;align-items:center;gap:8px;padding:11px 15px;background:var(--el);border-bottom:1px solid var(--line)}
   .titlebar .mark{width:26px;height:26px}
   .titlebar b{font-size:13px}
@@ -185,30 +186,9 @@
 
     <div class="shot glowwrap">
       <div class="window">
-        <div class="titlebar"><span class="mark" data-logo></span><b>DN</b>
-          <span style="color:var(--d);font-size:12px;margin-inline-start:6px" data-en="● Recording · 00:04:12" data-he="● מקליט · 00:04:12"></span>
-          <span class="dots"><i></i><i></i><i></i></span>
-        </div>
-        <div class="screen">
-          <div class="stage">
-            <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
-            <span class="rec"><i></i>LIVE · 1080p60</span>
-          </div>
-          <div class="side">
-            <div class="panel" style="text-align:center">
-              <h4 data-en="Controls" data-he="בקרה"></h4>
-              <div class="recbtn"><i></i></div>
-              <div class="seg"><b data-en="30s" data-he="30 ש׳"></b><b class="on" data-en="1m" data-he="דקה"></b><b data-en="2m" data-he="2 דק׳"></b><b data-en="5m" data-he="5 דק׳"></b></div>
-            </div>
-            <div class="panel">
-              <h4 data-en="Audio mixer" data-he="מיקסר שמע"></h4>
-              <div class="bars">
-                <span style="height:40%"></span><span style="height:75%"></span><span style="height:55%"></span><span style="height:90%"></span><span style="height:35%"></span><span style="height:68%"></span><span style="height:50%"></span><span style="height:80%"></span>
-              </div>
-              <div class="meter"><i></i></div>
-            </div>
-          </div>
-        </div>
+        <video class="herovid" autoplay muted loop playsinline preload="auto" poster="hero_poster.jpg">
+          <source src="hero.mp4" type="video/mp4">
+        </video>
       </div>
     </div>
   </div>
